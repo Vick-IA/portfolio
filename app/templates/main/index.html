@@ -1,0 +1,65 @@
+{% extends "layout/base.html" %}
+
+{% block contenu %}
+<section class="hero-interactive relative overflow-hidden grid-fade">
+    <div class="hero-blob w-72 h-72 bg-accent-400 -top-10 -left-10"></div>
+    <div class="hero-blob w-96 h-96 bg-accent-200 top-20 right-0" style="animation-delay: -6s;"></div>
+
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-16 text-center relative">
+        <span class="reveal inline-flex items-center gap-2 rounded-full bg-surface border border-ink/[0.06] shadow-sm px-4 py-1.5 text-xs font-medium text-ink/70">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            {{ t('hero.badge') }}
+        </span>
+
+        <h1 class="reveal mt-8 font-display text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
+            {{ config.SITE_NOM }}
+        </h1>
+        <p class="reveal mt-4 text-lg sm:text-xl md:text-2xl font-display font-semibold bg-gradient-to-r from-accent-600 to-accent-400 bg-clip-text text-transparent">
+            {{ t('site.titre') }}
+        </p>
+        <p class="reveal mt-6 max-w-xl mx-auto text-ink/60 leading-relaxed">
+            {{ t('hero.intro') }}
+        </p>
+        <div class="reveal mt-9 flex flex-col sm:flex-row justify-center gap-3">
+            <a href="{{ url_for('main.projets') }}" class="px-6 py-3 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 hover:-translate-y-0.5 transition-all">{{ t('hero.cta_projects') }}</a>
+            <a href="{{ url_for('main.contact') }}" class="px-6 py-3 rounded-full border border-ink/10 bg-surface text-sm font-semibold hover:border-accent-400 hover:text-accent-600 hover:-translate-y-0.5 transition-all">{{ t('hero.cta_contact') }}</a>
+        </div>
+    </div>
+</section>
+
+{% set competences = ["Python", "Flask", "Machine Learning", "Pandas", "Scikit-learn", "WordPress", "SEO", t('skill.genai'), "SQL", "Git"] %}
+<div class="marquee-track border-y border-ink/[0.06] bg-surface/70">
+    <div class="marquee py-5 text-sm font-medium text-ink/40">
+        {% for _ in range(2) %}
+            {% for c in competences %}
+            <span class="flex items-center gap-3 px-6 whitespace-nowrap">
+                <span class="h-1 w-1 rounded-full bg-accent-400"></span>{{ c }}
+            </span>
+            {% endfor %}
+        {% endfor %}
+    </div>
+</div>
+
+{% if projets %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-24">
+    <div class="reveal flex items-center gap-3 mb-8">
+        <span class="h-px w-8 bg-accent-400"></span>
+        <h2 class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('section.projects_recent') }}</h2>
+    </div>
+    <div class="grid sm:grid-cols-3 gap-5">
+        {% for projet in projets %}
+        <a href="{{ url_for('main.projet_detail', slug=projet.slug) }}" class="reveal tilt-card group block rounded-2xl p-6 bg-surface border border-ink/[0.06] shadow-sm hover:shadow-glow hover:border-accent-200 transition-shadow">
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300 font-display font-bold text-sm mb-4">
+                {{ "%02d"|format(loop.index) }}
+            </span>
+            <h3 class="font-display font-bold group-hover:text-accent-600 transition-colors">{{ projet.titre }}</h3>
+            <p class="mt-2 text-sm text-ink/60 leading-relaxed">{{ projet.description_courte_loc(lang) }}</p>
+            {% if projet.stack %}
+            <p class="mt-4 text-xs font-medium text-accent-600/80">{{ projet.stack }}</p>
+            {% endif %}
+        </a>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

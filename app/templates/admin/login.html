@@ -1,0 +1,16 @@
+{% extends "layout/base.html" %}
+{% block titre %}Connexion admin{% endblock %}
+
+{% block contenu %}
+<section class="max-w-sm mx-auto px-4 sm:px-6 py-24">
+    <h1 class="font-display text-2xl font-bold mb-6">Administration</h1>
+    <form method="POST" class="space-y-4 bg-surface border border-ink/[0.06] rounded-2xl shadow-sm p-6">
+        {{ form.hidden_tag() }}
+        <div>
+            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.mot_de_passe.label }}</label>
+            {{ form.mot_de_passe(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
+        </div>
+        <button type="submit" class="w-full px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 transition-colors">Se connecter</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "layout/base.html" %}
+{% block titre %}Messages reçus{% endblock %}
+
+{% block contenu %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-16">
+    <a href="{{ url_for('admin.projets') }}" class="text-sm text-ink/50 hover:text-accent-600 transition-colors">&larr; Retour</a>
+    <h1 class="font-display text-2xl font-bold mt-4 mb-8">Messages reçus</h1>
+
+    {% if messages %}
+    <div class="space-y-4">
+        {% for message in messages %}
+        <div class="border border-ink/[0.06] rounded-2xl shadow-sm p-5 bg-surface">
+            <div class="flex justify-between text-sm text-ink/50">
+                <span class="font-medium text-ink">{{ message.nom }} &lt;{{ message.email }}&gt;</span>
+                <span>{{ message.date_envoi.strftime("%d/%m/%Y %H:%M") }}</span>
+            </div>
+            <p class="mt-2 text-ink/70 whitespace-pre-line">{{ message.contenu }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-ink/50">Aucun message pour l'instant.</p>
+    {% endif %}
+</section>
+{% endblock %}

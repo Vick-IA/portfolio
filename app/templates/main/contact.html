@@ -1,0 +1,37 @@
+{% extends "layout/base.html" %}
+{% block titre %}{{ t('contact.title') }} — {{ config.SITE_NOM }}{% endblock %}
+
+{% block contenu %}
+<section class="max-w-lg mx-auto px-4 sm:px-6 py-20">
+    <div class="reveal flex items-center gap-3 mb-2">
+        <span class="h-px w-8 bg-accent-400"></span>
+        <span class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('nav.contact') }}</span>
+    </div>
+    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mb-3">{{ t('contact.title') }}</h1>
+    <p class="reveal text-ink/60 mb-10">{{ t('contact.subtitle') }}</p>
+
+    <form method="POST" class="reveal space-y-5 bg-surface border border-ink/[0.06] rounded-2xl shadow-sm p-6 sm:p-8">
+        {{ form.hidden_tag() }}
+
+        <div>
+            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.nom.label }}</label>
+            {{ form.nom(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
+            {% for erreur in form.nom.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.email.label }}</label>
+            {{ form.email(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
+            {% for erreur in form.email.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.contenu.label }}</label>
+            {{ form.contenu(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow", rows=5) }}
+            {% for erreur in form.contenu.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+        </div>
+
+        <button type="submit" class="w-full px-5 py-3 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 hover:-translate-y-0.5 transition-all">{{ t('contact.send') }}</button>
+    </form>
+</section>
+{% endblock %}

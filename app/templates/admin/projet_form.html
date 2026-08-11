@@ -1,0 +1,29 @@
+{% extends "layout/base.html" %}
+{% block titre %}{{ "Modifier" if projet else "Nouveau" }} projet{% endblock %}
+
+{% block contenu %}
+<section class="max-w-2xl mx-auto px-4 sm:px-6 py-16">
+    <a href="{{ url_for('admin.projets') }}" class="text-sm text-ink/50 hover:text-accent-600 transition-colors">&larr; Retour</a>
+    <h1 class="font-display text-2xl font-bold mt-4 mb-8">{{ "Modifier" if projet else "Nouveau" }} projet</h1>
+
+    <form method="POST" class="space-y-5 bg-surface border border-ink/[0.06] rounded-2xl shadow-sm p-6 sm:p-8">
+        {{ form.hidden_tag() }}
+
+        {% for champ in [form.titre, form.slug, form.description_courte, form.description_longue, form.description_courte_en, form.description_longue_en, form.stack, form.image_url, form.lien_demo, form.lien_repo, form.ordre] %}
+        <div>
+            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ champ.label }}</label>
+            {{ champ(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
+            {% if champ.description %}<p class="text-xs text-ink/40 mt-1">{{ champ.description }}</p>{% endif %}
+            {% for erreur in champ.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+        </div>
+        {% endfor %}
+
+        <div class="flex items-center gap-2">
+            {{ form.mis_en_avant() }}
+            <label class="text-sm font-medium text-ink/70">{{ form.mis_en_avant.label }}</label>
+        </div>
+
+        <button type="submit" class="px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 transition-colors">Enregistrer</button>
+    </form>
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "layout/base.html" %}
+{% block titre %}{{ t('about.title') }} — {{ config.SITE_NOM }}{% endblock %}
+
+{% block contenu %}
+<section class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
+    <div class="reveal flex items-center gap-3 mb-2">
+        <span class="h-px w-8 bg-accent-400"></span>
+        <span class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('section.parcours') }}</span>
+    </div>
+    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mb-10">{{ t('about.title') }}</h1>
+
+    <div class="reveal prose max-w-none text-ink/70">
+        <p>{{ t('about.bio_p1') }}</p>
+        <p>{{ t('about.bio_p2') }}</p>
+    </div>
+
+    <h2 class="reveal font-display font-bold text-lg mt-14 mb-5">{{ t('about.skills') }}</h2>
+    <ul class="flex flex-wrap gap-2">
+        {% for competence in ["Python", "Flask", "SQL", "Pandas", "Scikit-learn", "WordPress", "SEO", t('skill.genai'), "Git"] %}
+        <li class="reveal px-3.5 py-1.5 rounded-full bg-surface border border-ink/[0.06] shadow-sm text-sm font-medium text-ink/70 hover:border-accent-300 hover:text-accent-700 hover:-translate-y-0.5 transition-all">{{ competence }}</li>
+        {% endfor %}
+    </ul>
+
+    <h2 class="reveal font-display font-bold text-lg mt-14 mb-6">{{ t('about.education') }}</h2>
+    <ol class="relative border-l-2 border-accent-100 pl-6 space-y-8">
+        <li class="reveal relative">
+            <span class="absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full bg-accent-500 ring-4 ring-accent-50 dark:ring-accent-500/20"></span>
+            <span class="font-display font-bold text-ink">{{ t('about.edu1_title') }}</span>
+            <p class="text-sm text-ink/50 mt-0.5">{{ t('about.edu1_meta') }}</p>
+        </li>
+        <li class="reveal relative">
+            <span class="absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full bg-accent-300 ring-4 ring-accent-50 dark:ring-accent-500/20"></span>
+            <span class="font-display font-bold text-ink">{{ t('about.edu2_title') }}</span>
+            <p class="text-sm text-ink/50 mt-0.5">{{ t('about.edu2_meta') }}</p>
+        </li>
+    </ol>
+</section>
+{% endblock %}

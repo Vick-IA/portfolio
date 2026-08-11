@@ -1,0 +1,47 @@
+{% extends "layout/base.html" %}
+{% block titre %}Administration — Projets{% endblock %}
+
+{% block contenu %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+        <h1 class="font-display text-2xl font-bold">Projets</h1>
+        <div class="flex items-center gap-4">
+            <a href="{{ url_for('admin.messages') }}" class="text-sm text-ink/50 hover:text-ink transition-colors">Messages</a>
+            <a href="{{ url_for('admin.projet_nouveau') }}" class="px-4 py-2 rounded-full bg-ink text-paper text-sm font-semibold hover:bg-accent-600 transition-colors whitespace-nowrap">+ Nouveau projet</a>
+            <a href="{{ url_for('admin.logout') }}" class="text-sm text-ink/50 hover:text-ink transition-colors">Déconnexion</a>
+        </div>
+    </div>
+
+    {% if projets %}
+    <div class="overflow-x-auto rounded-2xl border border-ink/[0.06] shadow-sm">
+    <table class="w-full text-sm bg-surface">
+        <thead class="bg-ink/[0.03] text-left text-ink/50">
+            <tr>
+                <th class="px-4 py-3">Titre</th>
+                <th class="px-4 py-3">Ordre</th>
+                <th class="px-4 py-3">Vedette</th>
+                <th class="px-4 py-3"></th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-ink/[0.05]">
+            {% for projet in projets %}
+            <tr>
+                <td class="px-4 py-3 font-medium whitespace-nowrap">{{ projet.titre }}</td>
+                <td class="px-4 py-3">{{ projet.ordre }}</td>
+                <td class="px-4 py-3">{{ "Oui" if projet.mis_en_avant else "Non" }}</td>
+                <td class="px-4 py-3 text-right space-x-3 whitespace-nowrap">
+                    <a href="{{ url_for('admin.projet_modifier', projet_id=projet.id) }}" class="text-accent-600 hover:underline">Modifier</a>
+                    <form method="POST" action="{{ url_for('admin.projet_supprimer', projet_id=projet.id) }}" class="inline" onsubmit="return confirm('Supprimer ce projet ?');">
+                        <button type="submit" class="text-red-600 dark:text-red-400 hover:underline">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="text-ink/50">Aucun projet — clique sur « Nouveau projet » pour commencer.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titre %}{{ config.SITE_NOM }} — {{ t('site.titre') }}{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/favicon.svg') }}">
+
+    <!-- Applique le thème avant le premier rendu pour éviter le flash -->
+    <script>
+        (function () {
+            var pref = localStorage.getItem('theme') || 'system';
+            var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+            document.documentElement.classList.toggle('dark', isDark);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'ui-sans-serif', 'system-ui'],
+                        display: ['Sora', 'ui-sans-serif', 'system-ui'],
+                    },
+                    colors: {
+                        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+                        paper: 'rgb(var(--color-paper) / <alpha-value>)',
+                        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+                        accent: {
+                            50: '#f1f0ff', 100: '#e4e2fe', 200: '#cac6fd',
+                            300: '#aca3fb', 400: '#8b7ffb', 500: '#6f5df7', 600: '#5b3ff0',
+                            700: '#4b2fd6',
+                        },
+                    },
+                    boxShadow: {
+                        glow: '0 8px 30px -8px rgba(91, 63, 240, 0.35)',
+                    },
+                },
+            },
+        };
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-paper text-ink font-sans flex flex-col min-h-screen antialiased transition-colors duration-300">
+
+    <div id="scroll-progress" class="fixed top-0 left-0 h-0.5 bg-gradient-to-r from-accent-600 to-accent-400 z-50" style="width:0%"></div>
+
+    <header class="sticky top-0 z-30 bg-paper/80 backdrop-blur-md border-b border-ink/[0.06]">
+        <nav class="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between relative">
+            <a href="{{ url_for('main.index') }}" class="flex items-center gap-2.5 group shrink-0">
+                <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent-500 to-accent-700 text-white font-display font-bold text-sm shadow-glow group-hover:scale-105 transition-transform">
+                    {{ config.SITE_NOM[:1] }}
+                </span>
+                <span class="font-display font-bold tracking-tight whitespace-nowrap">{{ config.SITE_NOM }}</span>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-4">
+                <ul id="menu" class="hidden sm:flex items-center gap-8 text-sm font-medium text-ink/70">
+                    <li><a href="{{ url_for('main.index') }}" class="nav-link hover:text-ink transition-colors">{{ t('nav.home') }}</a></li>
+                    <li><a href="{{ url_for('main.services') }}" class="nav-link hover:text-ink transition-colors">{{ t('nav.services') }}</a></li>
+                    <li><a href="{{ url_for('main.projets') }}" class="nav-link hover:text-ink transition-colors">{{ t('nav.projects') }}</a></li>
+                    <li><a href="{{ url_for('main.a_propos') }}" class="nav-link hover:text-ink transition-colors">{{ t('nav.about') }}</a></li>
+                    <li><a href="{{ url_for('main.contact') }}" class="px-4 py-2 rounded-full bg-ink text-paper hover:bg-accent-600 hover:-translate-y-0.5 hover:shadow-glow transition-all">{{ t('nav.contact') }}</a></li>
+                </ul>
+
+                <div id="lang-toggle" class="hidden sm:flex items-center gap-0.5 p-0.5 rounded-full bg-ink/[0.05] border border-ink/[0.06] text-xs font-semibold">
+                    <a href="{{ url_for('main.set_lang', code='fr') }}" class="flex h-7 w-7 items-center justify-center rounded-full transition-colors {{ 'bg-surface shadow-sm text-accent-600 dark:text-accent-300' if lang == 'fr' else 'text-ink/50 hover:text-ink' }}">FR</a>
+                    <a href="{{ url_for('main.set_lang', code='en') }}" class="flex h-7 w-7 items-center justify-center rounded-full transition-colors {{ 'bg-surface shadow-sm text-accent-600 dark:text-accent-300' if lang == 'en' else 'text-ink/50 hover:text-ink' }}">EN</a>
+                </div>
+
+                <div id="theme-toggle" class="hidden sm:flex items-center gap-0.5 p-0.5 rounded-full bg-ink/[0.05] border border-ink/[0.06]">
+                    <button data-theme-choice="light" class="theme-btn flex h-7 w-7 items-center justify-center rounded-full text-ink/50 hover:text-ink transition-colors" aria-label="Thème clair" title="Thème clair">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    </button>
+                    <button data-theme-choice="system" class="theme-btn flex h-7 w-7 items-center justify-center rounded-full text-ink/50 hover:text-ink transition-colors" aria-label="Thème système" title="Thème système">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    </button>
+                    <button data-theme-choice="dark" class="theme-btn flex h-7 w-7 items-center justify-center rounded-full text-ink/50 hover:text-ink transition-colors" aria-label="Thème sombre" title="Thème sombre">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                </div>
+
+                <button id="menu-toggle" class="sm:hidden flex h-9 w-9 items-center justify-center rounded-full text-ink/70 hover:bg-ink/[0.05] transition-colors" aria-label="Ouvrir le menu" aria-expanded="false">
+                    <svg id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                    <svg id="menu-icon-close" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="hidden"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Panneau mobile -->
+            <div id="mobile-panel" class="hidden sm:hidden absolute top-full left-0 right-0 mx-4 mt-2 rounded-2xl border border-ink/[0.06] bg-surface shadow-lg overflow-hidden">
+                <ul class="flex flex-col divide-y divide-ink/[0.05] text-sm font-medium text-ink/70">
+                    <li><a href="{{ url_for('main.index') }}" class="block px-5 py-3.5 hover:bg-ink/[0.03] hover:text-ink transition-colors">{{ t('nav.home') }}</a></li>
+                    <li><a href="{{ url_for('main.services') }}" class="block px-5 py-3.5 hover:bg-ink/[0.03] hover:text-ink transition-colors">{{ t('nav.services') }}</a></li>
+                    <li><a href="{{ url_for('main.projets') }}" class="block px-5 py-3.5 hover:bg-ink/[0.03] hover:text-ink transition-colors">{{ t('nav.projects') }}</a></li>
+                    <li><a href="{{ url_for('main.a_propos') }}" class="block px-5 py-3.5 hover:bg-ink/[0.03] hover:text-ink transition-colors">{{ t('nav.about') }}</a></li>
+                    <li><a href="{{ url_for('main.contact') }}" class="block px-5 py-3.5 hover:bg-ink/[0.03] hover:text-ink transition-colors">{{ t('nav.contact') }}</a></li>
+                </ul>
+                <div class="flex items-center justify-center gap-2 p-3 border-t border-ink/[0.06] text-xs font-semibold">
+                    <a href="{{ url_for('main.set_lang', code='fr') }}" class="flex h-8 w-8 items-center justify-center rounded-full transition-colors {{ 'bg-ink/[0.05] text-accent-600 dark:text-accent-300' if lang == 'fr' else 'text-ink/50' }}">FR</a>
+                    <a href="{{ url_for('main.set_lang', code='en') }}" class="flex h-8 w-8 items-center justify-center rounded-full transition-colors {{ 'bg-ink/[0.05] text-accent-600 dark:text-accent-300' if lang == 'en' else 'text-ink/50' }}">EN</a>
+                    <span class="w-px h-5 bg-ink/[0.08] mx-1"></span>
+                </div>
+                <div class="flex items-center justify-center gap-0.5 p-3 border-t border-ink/[0.06]">
+                    <button data-theme-choice="light" class="theme-btn flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:text-ink hover:bg-ink/[0.05] transition-colors" aria-label="Thème clair">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    </button>
+                    <button data-theme-choice="system" class="theme-btn flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:text-ink hover:bg-ink/[0.05] transition-colors" aria-label="Thème système">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                    </button>
+                    <button data-theme-choice="dark" class="theme-btn flex h-8 w-8 items-center justify-center rounded-full text-ink/50 hover:text-ink hover:bg-ink/[0.05] transition-colors" aria-label="Thème sombre">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="flex-1 w-full">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 mt-6 space-y-2">
+                    {% for categorie, message in messages %}
+                        <div class="rounded-xl px-4 py-3 text-sm border {{ 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/30' if categorie == 'success' else 'bg-red-50 text-red-800 border-red-200 dark:bg-red-500/10 dark:text-red-300 dark:border-red-500/30' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block contenu %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-ink/[0.06] mt-24">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-sm text-ink/50">
+            <span>&copy; {{ 2026 }} {{ config.SITE_NOM }} — {{ t('footer.tagline') }}</span>
+            <div class="flex items-center gap-5">
+                <a href="https://www.linkedin.com/in/victorin-allagbe" target="_blank" rel="noopener" class="hover:text-ink transition-colors">LinkedIn</a>
+                <a href="{{ url_for('main.contact') }}" class="hover:text-ink transition-colors">{{ t('nav.contact') }}</a>
+                <a href="{{ url_for('admin.login') }}" class="hover:text-ink transition-colors">{{ t('footer.admin') }}</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
