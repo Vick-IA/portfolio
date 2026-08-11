@@ -1,9 +1,9 @@
 """Configuration de l'application.
 
-En local (aucune variable DATABASE_URL définie), on retombe sur un fichier
-SQLite dans instance/ — pratique pour développer sans installer Postgres.
-En production (Render), DATABASE_URL est fourni automatiquement par le
-service Postgres managé attaché à l'application.
+Base de données : SQLite dans instance/, en local comme sur Render (pas de
+Postgres séparé — voir render.yaml pour le contexte). Si DATABASE_URL est
+défini un jour (ex: ajout d'un Postgres managé), on bascule dessus
+automatiquement.
 """
 import os
 import secrets
@@ -47,9 +47,10 @@ def _database_uri() -> str:
     return url
 
 
-# Présence de DATABASE_URL = on considère qu'on tourne en environnement
-# hébergé (Render...) plutôt qu'en dev local.
-EN_PRODUCTION = bool(os.environ.get("DATABASE_URL"))
+# Render définit automatiquement RENDER=true sur ses services — on s'en sert
+# pour distinguer prod/local plutôt que de dépendre de DATABASE_URL (qui
+# n'est plus utilisé ici en l'absence de Postgres séparé).
+EN_PRODUCTION = os.environ.get("RENDER") == "true"
 
 
 class Config:
