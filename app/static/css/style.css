@@ -471,10 +471,11 @@ main { animation: page-enter 0.7s var(--ease-out) both; }
     transition: width 0.35s var(--ease-out), height 0.35s var(--ease-out), margin 0.35s var(--ease-out), background 0.35s ease, border-color 0.35s ease;
 }
 .cursor-label { font: 700 0.75rem/1 Sora, sans-serif; color: #fff; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0; transform: scale(0.6); transition: opacity 0.25s ease, transform 0.35s var(--ease-out); }
-#cursor.is-link .cursor-ring { width: 64px; height: 64px; margin: -32px 0 0 -32px; background: rgba(255, 255, 255, 0.95); }
+/* Sur un lien : anneau fin et resserré, sans remplissage, le point reste visible pour viser juste */
+#cursor.is-link .cursor-ring { width: 30px; height: 30px; margin: -15px 0 0 -15px; background: transparent; mix-blend-mode: normal; border-color: #7c5cff; }
 #cursor.is-view .cursor-ring { width: 96px; height: 96px; margin: -48px 0 0 -48px; mix-blend-mode: normal; border-color: transparent; background: linear-gradient(135deg, #5b3ff0, #ec4899); box-shadow: 0 10px 40px -10px rgba(91, 63, 240, 0.8); }
 #cursor.is-view .cursor-label { opacity: 1; transform: scale(1); }
-#cursor.is-view .cursor-dot, #cursor.is-link .cursor-dot { opacity: 0; }
+#cursor.is-view .cursor-dot { opacity: 0; }
 #cursor.is-down .cursor-ring { transform: scale(0.8); }
 
 /* --------------------------------------------- Anneau de progression haut */

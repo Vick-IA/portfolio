@@ -132,7 +132,7 @@
             const dot = cursor.querySelector(".cursor-dot");
             const ringEl = cursor.querySelector(".cursor-ring");
             const dx = gsap.quickTo(dot, "x", { duration: 0.08 }), dy = gsap.quickTo(dot, "y", { duration: 0.08 });
-            const rx = gsap.quickTo(ringEl, "x", { duration: 0.45, ease: "power3" }), ry = gsap.quickTo(ringEl, "y", { duration: 0.45, ease: "power3" });
+            const rx = gsap.quickTo(ringEl, "x", { duration: 0.18, ease: "power3" }), ry = gsap.quickTo(ringEl, "y", { duration: 0.18, ease: "power3" });
             gsap.set([dot, ringEl], { x: -100, y: -100 });
             window.addEventListener("mousemove", (e) => {
                 dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
