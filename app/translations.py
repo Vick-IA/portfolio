@@ -167,8 +167,8 @@ STRINGS = {
     "fx.drag": {"fr": "Faites défiler", "en": "Keep scrolling"},
     "manifesto.eyebrow": {"fr": "Manifeste", "en": "Manifesto"},
     "manifesto.text": {
-        "fr": "Je transforme des idées en produits qui fonctionnent vraiment : des interfaces soignées, un code solide, et de la donnée qui aide à décider. Du premier croquis à la mise en ligne, chaque détail compte.",
-        "en": "I turn ideas into products that actually work: polished interfaces, solid code, and data that helps you decide. From the first sketch to launch, every detail matters.",
+        "fr": "Vos idées. Mon code. Des produits qui marchent.",
+        "en": "Your ideas. My code. Products that work.",
     },
     "giant.band": {"fr": "Web · Data · IA · Produits · ", "en": "Web · Data · AI · Products · "},
 
