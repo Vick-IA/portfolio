@@ -124,30 +124,61 @@
     const toTop = document.getElementById("to-top");
     if (toTop) toTop.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); scrollToY(0, { duration: 1.8 }); }, true);
 
+    // Curseur « liquide » : point lumineux + anneau à bordure en dégradé qui
+    // tourne, s'étire dans le sens du mouvement, s'ouvre autour des liens
+    // sans les masquer, et lâche une onde au clic (styles : style.css).
+    function mountCursor(root) {
+        const viewText = (root.querySelector(".cursor-label") || {}).textContent || "Voir";
+        html.classList.add("fx-cursor");
+        root.innerHTML = '<div class="k-ring"><div class="k-stretch"><span class="k-border"></span></div><span class="k-label"></span></div><div class="k-dot"></div>';
+        const ring = root.querySelector(".k-ring"), stretch = root.querySelector(".k-stretch");
+        const label = root.querySelector(".k-label"), dot = root.querySelector(".k-dot");
+        label.textContent = viewText;
+        gsap.set([ring, dot], { xPercent: -50, yPercent: -50, x: -100, y: -100 });
+        const dx = gsap.quickTo(dot, "x", { duration: 0.06 }), dy = gsap.quickTo(dot, "y", { duration: 0.06 });
+        const rx = gsap.quickTo(ring, "x", { duration: 0.16, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: 0.16, ease: "power3" });
+        const setRot = gsap.quickSetter(stretch, "rotation", "deg");
+        const setSx = gsap.quickSetter(stretch, "scaleX"), setSy = gsap.quickSetter(stretch, "scaleY");
+        const pos = { x: -100, y: -100 }, last = { x: -100, y: -100 };
+        let speed = 0, angle = 0;
+        gsap.ticker.add(() => {
+            const vx = pos.x - last.x, vy = pos.y - last.y;
+            last.x = pos.x; last.y = pos.y;
+            const v = Math.hypot(vx, vy);
+            speed += (Math.min(v / 45, 0.55) - speed) * 0.18;
+            if (v > 0.5) angle = Math.atan2(vy, vx) * (180 / Math.PI);
+            const still = root.classList.contains("is-view");
+            setRot(angle); setSx(still ? 1 : 1 + speed); setSy(still ? 1 : 1 - speed * 0.45);
+        });
+        window.addEventListener("mousemove", (e) => {
+            pos.x = e.clientX; pos.y = e.clientY;
+            dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
+            root.style.opacity = 1;
+        }, { passive: true });
+        document.addEventListener("mouseleave", () => { root.style.opacity = 0; });
+        document.addEventListener("mouseover", (e) => {
+            const t = e.target;
+            const view = t.closest('[data-cursor="view"]');
+            const text = !view && !!t.closest("input, textarea, select, [contenteditable]");
+            root.classList.toggle("is-view", !!view);
+            root.classList.toggle("is-text", text);
+            root.classList.toggle("is-link", !view && !text && !!t.closest("a, button, summary, label, .filter-chip"));
+        });
+        window.addEventListener("mousedown", (e) => {
+            root.classList.add("is-down");
+            const ripple = document.createElement("span");
+            ripple.className = "k-ripple";
+            root.appendChild(ripple);
+            gsap.set(ripple, { x: e.clientX, y: e.clientY, xPercent: -50, yPercent: -50, scale: 0.2, opacity: 0.9 });
+            gsap.to(ripple, { scale: 1, opacity: 0, duration: 0.7, ease: "expo.out", onComplete: () => ripple.remove() });
+        });
+        window.addEventListener("mouseup", () => root.classList.remove("is-down"));
+    }
+
     // ------------------------------------------------------ Curseur sur mesure
     if (fine) {
         const cursor = document.getElementById("cursor");
-        if (cursor) {
-            html.classList.add("fx-cursor");
-            const dot = cursor.querySelector(".cursor-dot");
-            const ringEl = cursor.querySelector(".cursor-ring");
-            const dx = gsap.quickTo(dot, "x", { duration: 0.08 }), dy = gsap.quickTo(dot, "y", { duration: 0.08 });
-            const rx = gsap.quickTo(ringEl, "x", { duration: 0.18, ease: "power3" }), ry = gsap.quickTo(ringEl, "y", { duration: 0.18, ease: "power3" });
-            gsap.set([dot, ringEl], { x: -100, y: -100 });
-            window.addEventListener("mousemove", (e) => {
-                dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
-                cursor.style.opacity = 1;
-            });
-            document.addEventListener("mouseleave", () => { cursor.style.opacity = 0; });
-            document.addEventListener("mouseover", (e) => {
-                const t = e.target;
-                const view = t.closest('[data-cursor="view"]');
-                cursor.classList.toggle("is-view", !!view);
-                cursor.classList.toggle("is-link", !view && !!t.closest("a, button, label, select, .filter-chip"));
-            });
-            window.addEventListener("mousedown", () => cursor.classList.add("is-down"));
-            window.addEventListener("mouseup", () => cursor.classList.remove("is-down"));
-        }
+        if (cursor) mountCursor(cursor);
 
         // Profondeur au mouvement de la souris
         const depthEls = gsap.utils.toArray("[data-depth]");
