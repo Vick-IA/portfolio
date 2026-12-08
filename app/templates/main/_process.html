@@ -1,0 +1,11 @@
+{# Les 4 étapes de la méthode de travail, avec une ligne qui se trace au scroll. #}
+<div class="process relative mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div class="process-line hidden lg:block" aria-hidden="true"><span></span></div>
+    {% for n in range(1, 5) %}
+    <div class="reveal relative rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur p-6">
+        <span class="process-dot relative z-10 flex h-11 w-11 items-center justify-center rounded-full font-display font-bold text-sm text-white">{{ n }}</span>
+        <h3 class="mt-5 font-display text-lg font-bold">{{ t('process.' ~ n ~ '_t') }}</h3>
+        <p class="mt-2 text-sm text-ink/60 leading-relaxed">{{ t('process.' ~ n ~ '_d') }}</p>
+    </div>
+    {% endfor %}
+</div>

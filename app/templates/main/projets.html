@@ -1,31 +1,42 @@
 {% extends "layout/base.html" %}
+{% import "macros/ui.html" as ui with context %}
 {% block titre %}{{ t('projects.title') }} — {{ config.SITE_NOM }}{% endblock %}
 
 {% block contenu %}
-<section class="max-w-4xl mx-auto px-4 sm:px-6 py-20">
-    <div class="reveal flex items-center gap-3 mb-2">
-        <span class="h-px w-8 bg-accent-400"></span>
-        <span class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('section.portfolio') }}</span>
-    </div>
-    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mb-10">{{ t('projects.title') }}</h1>
+<section class="page-head relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-12">
+    <div class="aurora aurora-soft" aria-hidden="true"><span></span><span></span></div>
+    {{ ui.eyebrow(t('section.portfolio')) }}
+    <h1 class="reveal mt-5 font-display text-5xl sm:text-7xl font-extrabold tracking-tight">
+        {{ t('projects.title') }}<sup class="ml-2 align-super text-lg sm:text-2xl font-bold text-ink/40"><span class="counter" data-target="{{ projets|length }}">0</span></sup>
+    </h1>
+    <p class="reveal mt-5 max-w-2xl text-lg text-ink/60 leading-relaxed">{{ t('projects.subtitle') }}</p>
+</section>
 
-    {% if projets %}
-    <div class="grid sm:grid-cols-2 gap-5">
+{% if projets %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6">
+    {% if filtres %}
+    <div class="reveal sticky top-20 sm:top-24 z-20 -mx-1 mb-8 overflow-x-auto no-scrollbar">
+        <div id="filters" class="inline-flex items-center gap-1 rounded-full nav-shell p-1.5">
+            <button class="filter-chip is-active" data-filter="">{{ t('projects.filter_all') }}</button>
+            {% for f in filtres %}
+            <button class="filter-chip" data-filter="{{ f|lower }}">{{ f }}</button>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div id="projects-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {% for projet in projets %}
-        <a href="{{ url_for('main.projet_detail', slug=projet.slug) }}" class="reveal tilt-card group block rounded-2xl p-6 bg-surface border border-ink/[0.06] shadow-sm hover:shadow-glow hover:border-accent-200 transition-shadow">
-            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-accent-50 text-accent-600 dark:bg-accent-500/15 dark:text-accent-300 font-display font-bold text-sm mb-4">
-                {{ "%02d"|format(loop.index) }}
-            </span>
-            <h2 class="font-display font-bold text-lg group-hover:text-accent-600 transition-colors">{{ projet.titre }}</h2>
-            <p class="mt-2 text-sm text-ink/60 leading-relaxed">{{ projet.description_courte_loc(lang) }}</p>
-            {% if projet.stack %}
-            <p class="mt-5 text-xs font-medium text-accent-600/80">{{ projet.stack }}</p>
-            {% endif %}
-        </a>
+            {{ ui.project_card(projet, loop.index0, t, lang) }}
         {% endfor %}
     </div>
-    {% else %}
-    <p class="text-ink/50">{{ t('projects.empty_pre') }} <a href="{{ url_for('admin.login') }}" class="text-accent-600 underline">{{ t('projects.empty_link') }}</a>.</p>
-    {% endif %}
+    <p id="projects-empty" class="hidden py-16 text-center text-ink/50">{{ t('projects.none') }}</p>
 </section>
+{% else %}
+<section class="max-w-6xl mx-auto px-4 sm:px-6">
+    <p class="text-ink/50">{{ t('projects.empty_pre') }} <a href="{{ url_for('admin.login') }}" class="text-accent-600 underline">{{ t('projects.empty_link') }}</a>.</p>
+</section>
+{% endif %}
+
+{{ ui.cta_band(t) }}
 {% endblock %}

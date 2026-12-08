@@ -1,3 +1,6 @@
+from collections import Counter
+from datetime import date
+
 from flask import render_template, request, flash, redirect, url_for, session
 
 from app.blueprints.main import bp
@@ -8,12 +11,21 @@ from app.models.message import Message
 from app.translations import translate
 
 
+def _technos(projet):
+    return [t.strip() for t in (projet.stack or "").split(",") if t.strip()]
+
+
 @bp.route("/")
 def index():
-    projets_vedette = (
-        Projet.query.filter_by(mis_en_avant=True).order_by(Projet.ordre).limit(3).all()
-    )
-    return render_template("main/index.html", projets=projets_vedette)
+    tous = Projet.query.order_by(Projet.ordre).all()
+    projets_vedette = [p for p in tous if p.mis_en_avant][:6]
+    stats = {
+        "projets": len(tous),
+        "en_ligne": sum(1 for p in tous if p.lien_demo),
+        "technos": len({t.lower() for p in tous for t in _technos(p)}),
+        "annees": date.today().year - 2021,
+    }
+    return render_template("main/index.html", projets=projets_vedette, stats=stats)
 
 
 @bp.route("/services")
@@ -24,13 +36,23 @@ def services():
 @bp.route("/projets")
 def projets():
     tous = Projet.query.order_by(Projet.ordre).all()
-    return render_template("main/projets.html", projets=tous)
+    # Filtres : les technologies partagées par au moins deux projets.
+    compte = Counter(t for p in tous for t in _technos(p))
+    filtres = [t for t, n in compte.most_common() if n >= 2][:8]
+    return render_template("main/projets.html", projets=tous, filtres=filtres)
 
 
 @bp.route("/projets/<slug>")
 def projet_detail(slug):
     projet = Projet.query.filter_by(slug=slug).first_or_404()
-    return render_template("main/projet_detail.html", projet=projet)
+    tous = Projet.query.order_by(Projet.ordre).all()
+    i = tous.index(projet)
+    precedent = tous[i - 1] if i > 0 else None
+    suivant = tous[i + 1] if i + 1 < len(tous) else None
+    return render_template(
+        "main/projet_detail.html",
+        projet=projet, position=i, precedent=precedent, suivant=suivant,
+    )
 
 
 @bp.route("/a-propos")

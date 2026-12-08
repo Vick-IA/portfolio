@@ -1,38 +1,72 @@
 {% extends "layout/base.html" %}
+{% import "macros/ui.html" as ui with context %}
 {% block titre %}{{ t('about.title') }} — {{ config.SITE_NOM }}{% endblock %}
 
 {% block contenu %}
-<section class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-    <div class="reveal flex items-center gap-3 mb-2">
-        <span class="h-px w-8 bg-accent-400"></span>
-        <span class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('section.parcours') }}</span>
-    </div>
-    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mb-10">{{ t('about.title') }}</h1>
-
-    <div class="reveal prose max-w-none text-ink/70">
-        <p>{{ t('about.bio_p1') }}</p>
-        <p>{{ t('about.bio_p2') }}</p>
-    </div>
-
-    <h2 class="reveal font-display font-bold text-lg mt-14 mb-5">{{ t('about.skills') }}</h2>
-    <ul class="flex flex-wrap gap-2">
-        {% for competence in ["Python", "Flask", "SQL", "Pandas", "Scikit-learn", "WordPress", "SEO", t('skill.genai'), "Git"] %}
-        <li class="reveal px-3.5 py-1.5 rounded-full bg-surface border border-ink/[0.06] shadow-sm text-sm font-medium text-ink/70 hover:border-accent-300 hover:text-accent-700 hover:-translate-y-0.5 transition-all">{{ competence }}</li>
-        {% endfor %}
-    </ul>
-
-    <h2 class="reveal font-display font-bold text-lg mt-14 mb-6">{{ t('about.education') }}</h2>
-    <ol class="relative border-l-2 border-accent-100 pl-6 space-y-8">
-        <li class="reveal relative">
-            <span class="absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full bg-accent-500 ring-4 ring-accent-50 dark:ring-accent-500/20"></span>
-            <span class="font-display font-bold text-ink">{{ t('about.edu1_title') }}</span>
-            <p class="text-sm text-ink/50 mt-0.5">{{ t('about.edu1_meta') }}</p>
-        </li>
-        <li class="reveal relative">
-            <span class="absolute -left-[1.9rem] top-1 h-3 w-3 rounded-full bg-accent-300 ring-4 ring-accent-50 dark:ring-accent-500/20"></span>
-            <span class="font-display font-bold text-ink">{{ t('about.edu2_title') }}</span>
-            <p class="text-sm text-ink/50 mt-0.5">{{ t('about.edu2_meta') }}</p>
-        </li>
-    </ol>
+<section class="page-head relative max-w-6xl mx-auto px-4 sm:px-6 pt-10">
+    <div class="aurora aurora-soft" aria-hidden="true"><span></span><span></span></div>
+    {{ ui.eyebrow(t('about.eyebrow')) }}
+    <h1 class="reveal mt-5 font-display text-4xl sm:text-6xl font-extrabold tracking-tight max-w-4xl leading-[1.05]">
+        {{ t('about.headline') }}
+    </h1>
 </section>
+
+<section class="max-w-6xl mx-auto px-4 sm:px-6 mt-14 grid lg:grid-cols-[20rem_1fr] gap-10 lg:gap-16">
+    {# Carte d'identité #}
+    <aside class="lg:sticky lg:top-28 self-start">
+        <div class="reveal spotlight relative overflow-hidden rounded-[2rem] border border-ink/[0.07] bg-surface/80 backdrop-blur p-6">
+            <div class="avatar relative mx-auto flex h-40 w-40 items-center justify-center rounded-full">
+                <span class="font-display text-5xl font-extrabold text-white">{{ config.SITE_NOM.split(' ')|map('first')|join }}</span>
+            </div>
+            <p class="mt-6 text-center font-display text-xl font-bold">{{ config.SITE_NOM }}</p>
+            <p class="mt-1 text-center text-sm text-ink/55">{{ t('site.titre') }}</p>
+            <dl class="mt-6 space-y-3 text-sm border-t border-ink/[0.07] pt-5">
+                <div class="flex justify-between gap-4"><dt class="text-ink/45">{{ t('about.fact_location') }}</dt><dd class="font-medium text-right">{{ t('footer.tagline') }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-ink/45">{{ t('about.fact_focus') }}</dt><dd class="font-medium text-right">{{ t('about.fact_focus_v') }}</dd></div>
+                <div class="flex justify-between gap-4"><dt class="text-ink/45">{{ t('about.fact_languages') }}</dt><dd class="font-medium text-right">{{ t('about.fact_languages_v') }}</dd></div>
+            </dl>
+            <a href="https://www.linkedin.com/in/victorin-allagbe" target="_blank" rel="noopener" class="magnetic btn-primary mt-6 flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold">LinkedIn ↗</a>
+        </div>
+    </aside>
+
+    <div>
+        <div class="reveal space-y-6 text-lg text-ink/70 leading-relaxed">
+            <p class="first-letter:font-display first-letter:text-6xl first-letter:font-extrabold first-letter:float-left first-letter:mr-3 first-letter:leading-[0.9] first-letter:text-accent-500">{{ t('about.bio_p1') }}</p>
+            <p>{{ t('about.bio_p2') }}</p>
+        </div>
+
+        <h2 class="reveal mt-16 font-display text-2xl font-bold">{{ t('about.skills') }}</h2>
+        <div class="mt-6 grid sm:grid-cols-3 gap-4">
+            {% for titre, grad, items in [
+                (t('about.group_web'), 'from-accent-500 to-cyan-400', ['Python', 'Flask', 'Next.js', 'TypeScript', 'Supabase', 'WordPress']),
+                (t('about.group_data'), 'from-fuchsia-500 to-accent-500', ['Machine Learning', 'Pandas', 'Scikit-learn', 'SQL', t('skill.genai')]),
+                (t('about.group_content'), 'from-amber-400 to-rose-500', ['SEO', 'Git', 'Docker']),
+            ] %}
+            <div class="reveal spotlight rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur p-5">
+                <span class="block h-1.5 w-10 rounded-full bg-gradient-to-r {{ grad }}"></span>
+                <h3 class="mt-4 font-display font-bold">{{ titre }}</h3>
+                <ul class="mt-3 flex flex-wrap gap-1.5">
+                    {% for c in items %}<li class="skill-chip">{{ c }}</li>{% endfor %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+
+        <h2 class="reveal mt-16 font-display text-2xl font-bold">{{ t('about.education') }}</h2>
+        <ol class="timeline relative mt-8 space-y-10 pl-8">
+            <li class="reveal relative">
+                <span class="timeline-dot"></span>
+                <p class="font-mono text-xs text-ink/45">{{ t('about.edu1_meta') }}</p>
+                <p class="mt-1 font-display text-lg font-bold">{{ t('about.edu1_title') }}</p>
+            </li>
+            <li class="reveal relative">
+                <span class="timeline-dot"></span>
+                <p class="font-mono text-xs text-ink/45">{{ t('about.edu2_meta') }}</p>
+                <p class="mt-1 font-display text-lg font-bold">{{ t('about.edu2_title') }}</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+{{ ui.cta_band(t) }}
 {% endblock %}

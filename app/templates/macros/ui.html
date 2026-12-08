@@ -1,0 +1,80 @@
+{# Composants réutilisables de l'interface publique. #}
+
+{# Palette de dégradés : chaque projet reçoit une couverture générée
+   (aucune image nécessaire), choisie à partir de sa position. #}
+{% set PALETTES = [
+    ("#6f5df7", "#22d3ee"),
+    ("#f43f5e", "#f59e0b"),
+    ("#10b981", "#3b82f6"),
+    ("#8b5cf6", "#ec4899"),
+    ("#0ea5e9", "#6366f1"),
+    ("#f97316", "#e11d48"),
+    ("#14b8a6", "#84cc16"),
+    ("#a855f7", "#06b6d4"),
+] %}
+
+{% macro palette(i) -%}
+{%- set p = PALETTES[i % PALETTES|length] -%}
+--c1: {{ p[0] }}; --c2: {{ p[1] }};
+{%- endmacro %}
+
+{% macro eyebrow(texte) -%}
+<div class="reveal inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/60 backdrop-blur px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">
+    <span class="h-1.5 w-1.5 rounded-full bg-gradient-to-r from-accent-500 to-cyan-400"></span>{{ texte }}
+</div>
+{%- endmacro %}
+
+{# Couverture générée d'un projet : dégradé animé, grille, initiales géantes. #}
+{% macro cover(projet, i, size="md") -%}
+<div class="cover cover-{{ size }}" style="{{ palette(i) }}" aria-hidden="true">
+    <div class="cover-grid"></div>
+    <div class="cover-orb cover-orb-1"></div>
+    <div class="cover-orb cover-orb-2"></div>
+    <span class="cover-mark font-display">{{ projet.titre[:2] }}</span>
+    <span class="cover-index font-mono">{{ "%02d"|format(i + 1) }}</span>
+</div>
+{%- endmacro %}
+
+{# Carte projet : couverture + texte, halo qui suit la souris. #}
+{% macro project_card(projet, i, t, lang, big=False) -%}
+<a href="{{ url_for('main.projet_detail', slug=projet.slug) }}"
+   class="reveal spotlight project-card group relative flex flex-col overflow-hidden rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur {{ 'sm:col-span-2 sm:row-span-2' if big }}"
+   data-stack="{{ (projet.stack or '')|lower }}">
+    <div class="relative overflow-hidden {{ 'h-56 sm:h-auto sm:flex-1 sm:min-h-[18rem]' if big else 'h-44' }}">
+        {{ cover(projet, i, 'lg' if big else 'md') }}
+        {% if projet.lien_demo %}
+        <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-white">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>{{ t('common.live') }}
+        </span>
+        {% endif %}
+        <span class="absolute top-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#15161e] opacity-0 -translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>
+        </span>
+    </div>
+    <div class="relative flex {{ '' if big else 'flex-1' }} flex-col p-6">
+        <h3 class="font-display font-bold tracking-tight {{ 'text-2xl sm:text-3xl' if big else 'text-xl' }}">{{ projet.titre }}</h3>
+        <p class="mt-2 text-sm text-ink/60 leading-relaxed {{ 'sm:text-base' if big }}">{{ projet.description_courte_loc(lang) }}</p>
+        {% if projet.stack %}
+        <div class="mt-auto pt-5 flex flex-wrap gap-1.5">
+            {% for techno in projet.stack.split(',')[: (6 if big else 4)] %}
+            <span class="rounded-full border border-ink/[0.08] bg-ink/[0.03] px-2.5 py-1 text-[11px] font-medium text-ink/60">{{ techno.strip() }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</a>
+{%- endmacro %}
+
+{% macro cta_band(t) -%}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+    <div class="reveal cta-band relative overflow-hidden rounded-[2rem] px-6 sm:px-14 py-14 sm:py-20 text-center text-white">
+        <div class="cta-noise"></div>
+        <h2 class="relative font-display text-3xl sm:text-5xl font-extrabold tracking-tight max-w-3xl mx-auto leading-[1.1]">{{ t('cta.title') }}</h2>
+        <p class="relative mt-5 text-white/80 max-w-xl mx-auto">{{ t('cta.subtitle') }}</p>
+        <a href="{{ url_for('main.contact') }}" class="magnetic relative mt-9 inline-flex items-center gap-2 rounded-full bg-white px-7 py-3.5 text-sm font-semibold text-[#15161e] shadow-xl hover:shadow-2xl transition-shadow">
+            {{ t('cta.button') }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+    </div>
+</section>
+{%- endmacro %}

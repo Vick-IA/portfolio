@@ -1,37 +1,52 @@
 {% extends "layout/base.html" %}
+{% import "macros/ui.html" as ui with context %}
 {% block titre %}{{ t('contact.title') }} — {{ config.SITE_NOM }}{% endblock %}
 
 {% block contenu %}
-<section class="max-w-lg mx-auto px-4 sm:px-6 py-20">
-    <div class="reveal flex items-center gap-3 mb-2">
-        <span class="h-px w-8 bg-accent-400"></span>
-        <span class="text-sm font-semibold text-ink/50 uppercase tracking-widest">{{ t('nav.contact') }}</span>
+{% set champ = "peer w-full rounded-2xl border border-ink/10 bg-paper/60 px-4 pt-6 pb-2.5 text-[15px] placeholder-transparent focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow" %}
+{% set etiquette = "pointer-events-none absolute left-4 top-2 text-xs font-medium text-ink/50 transition-all peer-placeholder-shown:top-4 peer-placeholder-shown:text-[15px] peer-focus:top-2 peer-focus:text-xs peer-focus:text-accent-600" %}
+<section class="page-head relative max-w-6xl mx-auto px-4 sm:px-6 pt-10 pb-4">
+    <div class="aurora aurora-soft" aria-hidden="true"><span></span><span></span></div>
+    {{ ui.eyebrow(t('contact.eyebrow')) }}
+    <h1 class="reveal mt-5 font-display text-5xl sm:text-7xl font-extrabold tracking-tight">{{ t('contact.title') }} <span class="wave">👋</span></h1>
+    <p class="reveal mt-5 max-w-xl text-lg text-ink/60">{{ t('contact.subtitle') }}</p>
+</section>
+
+<section class="max-w-6xl mx-auto px-4 sm:px-6 mt-10 grid lg:grid-cols-[0.85fr_1.15fr] gap-6">
+    <div class="reveal cta-band relative overflow-hidden rounded-[2rem] p-8 sm:p-10 text-white flex flex-col">
+        <div class="cta-noise"></div>
+        <h2 class="relative font-display text-3xl font-extrabold tracking-tight">{{ t('contact.side_title') }}</h2>
+        <p class="relative mt-4 text-white/80 leading-relaxed">{{ t('contact.side_text') }}</p>
+        <ul class="relative mt-10 space-y-4 text-sm">
+            <li class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">📍</span>{{ t('footer.tagline') }}</li>
+            <li class="flex items-center gap-3"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15">💬</span>{{ t('contact.languages') }}</li>
+            <li><a href="https://www.linkedin.com/in/victorin-allagbe" target="_blank" rel="noopener" class="flex items-center gap-3 hover:underline"><span class="flex h-10 w-10 items-center justify-center rounded-full bg-white/15 font-bold">in</span>linkedin.com/in/victorin-allagbe</a></li>
+        </ul>
     </div>
-    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mb-3">{{ t('contact.title') }}</h1>
-    <p class="reveal text-ink/60 mb-10">{{ t('contact.subtitle') }}</p>
 
-    <form method="POST" class="reveal space-y-5 bg-surface border border-ink/[0.06] rounded-2xl shadow-sm p-6 sm:p-8">
+    <form method="POST" class="reveal rounded-[2rem] border border-ink/[0.07] bg-surface/80 backdrop-blur p-6 sm:p-10 space-y-5">
         {{ form.hidden_tag() }}
-
-        <div>
-            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.nom.label }}</label>
-            {{ form.nom(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
-            {% for erreur in form.nom.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+        <div class="grid sm:grid-cols-2 gap-5">
+            <div class="relative">
+                {{ form.nom(class_=champ, placeholder=form.nom.label.text, id="f-nom") }}
+                <label for="f-nom" class="{{ etiquette }}">{{ form.nom.label.text }}</label>
+                {% for erreur in form.nom.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+            </div>
+            <div class="relative">
+                {{ form.email(class_=champ, placeholder=form.email.label.text, id="f-email") }}
+                <label for="f-email" class="{{ etiquette }}">{{ form.email.label.text }}</label>
+                {% for erreur in form.email.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
+            </div>
         </div>
-
-        <div>
-            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.email.label }}</label>
-            {{ form.email(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow") }}
-            {% for erreur in form.email.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
-        </div>
-
-        <div>
-            <label class="block text-sm font-medium mb-1.5 text-ink/70">{{ form.contenu.label }}</label>
-            {{ form.contenu(class_="w-full border border-ink/10 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-accent-400 focus:border-transparent transition-shadow", rows=5) }}
+        <div class="relative">
+            {{ form.contenu(class_=champ ~ " resize-none", placeholder=form.contenu.label.text, rows=7, id="f-contenu") }}
+            <label for="f-contenu" class="{{ etiquette }}">{{ form.contenu.label.text }}</label>
             {% for erreur in form.contenu.errors %}<p class="text-sm text-red-600 dark:text-red-400 mt-1">{{ erreur }}</p>{% endfor %}
         </div>
-
-        <button type="submit" class="w-full px-5 py-3 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 hover:-translate-y-0.5 transition-all">{{ t('contact.send') }}</button>
+        <button type="submit" class="magnetic btn-primary group w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold">
+            {{ t('contact.send') }}
+            <svg class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </button>
     </form>
 </section>
 {% endblock %}

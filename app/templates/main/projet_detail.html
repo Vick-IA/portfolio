@@ -1,36 +1,81 @@
 {% extends "layout/base.html" %}
+{% import "macros/ui.html" as ui with context %}
 {% block titre %}{{ projet.titre }} — {{ config.SITE_NOM }}{% endblock %}
 
 {% block contenu %}
-<article class="max-w-3xl mx-auto px-4 sm:px-6 py-20">
-    <a href="{{ url_for('main.projets') }}" class="reveal inline-block text-sm text-ink/50 hover:text-accent-600 transition-colors">&larr; {{ t('project_detail.back') }}</a>
+<article class="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+    <a href="{{ url_for('main.projets') }}" class="reveal link-arrow link-arrow-back inline-flex text-sm font-semibold text-ink/60"><span>←</span> {{ t('project_detail.back') }}</a>
 
-    <h1 class="reveal font-display text-4xl font-extrabold tracking-tight mt-5">{{ projet.titre }}</h1>
-    <p class="reveal mt-3 text-lg text-ink/60 leading-relaxed">{{ projet.description_courte_loc(lang) }}</p>
+    <header class="mt-8 grid lg:grid-cols-[1.2fr_0.8fr] gap-8 lg:gap-12 items-end">
+        <div>
+            <p class="reveal font-mono text-sm text-ink/40">{{ "%02d"|format(position + 1) }} / {{ t('nav.projects') }}</p>
+            <h1 class="reveal mt-3 font-display text-5xl sm:text-7xl font-extrabold tracking-tight leading-[1]">{{ projet.titre }}</h1>
+            <p class="reveal mt-6 text-lg sm:text-xl text-ink/60 leading-relaxed max-w-2xl">{{ projet.description_courte_loc(lang) }}</p>
+        </div>
+        <div class="reveal flex flex-wrap gap-3 lg:justify-end">
+            {% if projet.lien_demo %}
+            <a href="{{ projet.lien_demo }}" target="_blank" rel="noopener" class="magnetic btn-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>{{ t('project_detail.demo') }} ↗
+            </a>
+            {% endif %}
+            {% if projet.lien_repo %}
+            <a href="{{ projet.lien_repo }}" target="_blank" rel="noopener" class="magnetic btn-ghost inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold">{{ t('project_detail.code') }} ↗</a>
+            {% endif %}
+        </div>
+    </header>
 
-    {% if projet.stack %}
-    <div class="reveal mt-5 flex flex-wrap gap-2">
-        {% for techno in projet.stack.split(',') %}
-        <span class="px-3 py-1 rounded-full bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-300 text-xs font-medium">{{ techno.strip() }}</span>
-        {% endfor %}
-    </div>
-    {% endif %}
-
-    {% if projet.image_url %}
-    <img src="{{ projet.image_url }}" alt="Capture d'écran de {{ projet.titre }}" class="reveal mt-10 rounded-2xl border border-ink/[0.06] shadow-lg w-full">
-    {% endif %}
-
-    {% if projet.description_longue_loc(lang) %}
-    <div class="reveal mt-10 prose max-w-none text-ink/70 whitespace-pre-line">{{ projet.description_longue_loc(lang) }}</div>
-    {% endif %}
-
-    <div class="reveal mt-10 flex gap-3">
-        {% if projet.lien_demo %}
-        <a href="{{ projet.lien_demo }}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-full bg-ink text-paper text-sm font-semibold shadow-glow hover:bg-accent-600 hover:-translate-y-0.5 transition-all">{{ t('project_detail.demo') }}</a>
-        {% endif %}
-        {% if projet.lien_repo %}
-        <a href="{{ projet.lien_repo }}" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-full border border-ink/10 bg-surface text-sm font-semibold hover:border-accent-400 hover:text-accent-600 hover:-translate-y-0.5 transition-all">{{ t('project_detail.code') }}</a>
+    <div class="reveal mt-12 relative overflow-hidden rounded-[2rem] h-64 sm:h-[26rem] border border-ink/[0.07] parallax-cover">
+        {% if projet.image_url %}
+        <img src="{{ projet.image_url }}" alt="Capture d'écran de {{ projet.titre }}" class="absolute inset-0 w-full h-full object-cover">
+        {% else %}
+        {{ ui.cover(projet, position, 'xl') }}
         {% endif %}
     </div>
+
+    <div class="mt-14 grid lg:grid-cols-[1fr_20rem] gap-10 lg:gap-16">
+        <div>
+            <h2 class="reveal text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">{{ t('project_detail.overview') }}</h2>
+            {% if projet.description_longue_loc(lang) %}
+            <div class="reveal mt-5 text-lg text-ink/75 leading-relaxed whitespace-pre-line">{{ projet.description_longue_loc(lang) }}</div>
+            {% endif %}
+        </div>
+        <aside class="space-y-6 lg:sticky lg:top-28 self-start">
+            {% if projet.stack %}
+            <div class="reveal rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur p-6">
+                <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">{{ t('project_detail.stack') }}</h2>
+                <div class="mt-4 flex flex-wrap gap-2">
+                    {% for techno in projet.stack.split(',') %}
+                    <span class="rounded-full border border-ink/[0.08] bg-ink/[0.03] px-3 py-1.5 text-xs font-medium text-ink/70">{{ techno.strip() }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            <div class="reveal rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur p-6">
+                <h2 class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">{{ t('project_detail.links') }}</h2>
+                <ul class="mt-4 space-y-2.5 text-sm">
+                    {% if projet.lien_demo %}<li><a href="{{ projet.lien_demo }}" target="_blank" rel="noopener" class="link-underline font-medium">{{ t('project_detail.demo') }} ↗</a></li>{% endif %}
+                    {% if projet.lien_repo %}<li><a href="{{ projet.lien_repo }}" target="_blank" rel="noopener" class="link-underline font-medium">{{ t('project_detail.code') }} ↗</a></li>{% endif %}
+                    {% if not projet.lien_repo %}<li class="text-ink/55">{{ t('project_detail.private') }}</li>{% endif %}
+                </ul>
+            </div>
+        </aside>
+    </div>
+
+    <nav class="mt-20 grid sm:grid-cols-2 gap-4">
+        {% if precedent %}
+        <a href="{{ url_for('main.projet_detail', slug=precedent.slug) }}" class="reveal spotlight group rounded-3xl border border-ink/[0.07] bg-surface/80 p-6 hover:-translate-y-1 transition-transform">
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">← {{ t('project_detail.prev') }}</span>
+            <p class="mt-2 font-display text-2xl font-bold group-hover:text-accent-500 transition-colors">{{ precedent.titre }}</p>
+        </a>
+        {% else %}<span class="hidden sm:block"></span>{% endif %}
+        {% if suivant %}
+        <a href="{{ url_for('main.projet_detail', slug=suivant.slug) }}" class="reveal spotlight group rounded-3xl border border-ink/[0.07] bg-surface/80 p-6 text-right hover:-translate-y-1 transition-transform">
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40">{{ t('project_detail.next') }} →</span>
+            <p class="mt-2 font-display text-2xl font-bold group-hover:text-accent-500 transition-colors">{{ suivant.titre }}</p>
+        </a>
+        {% endif %}
+    </nav>
 </article>
+
+{{ ui.cta_band(t) }}
 {% endblock %}
