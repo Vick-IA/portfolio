@@ -223,18 +223,29 @@
             if (chars && chars.length) {
                 gsap.set(chars, { yPercent: 120, rotationX: -90, opacity: 0, transformOrigin: "50% 100%" });
                 whenOrNow(() => {
-                    gsap.to(chars, { yPercent: 0, rotationX: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.028 });
-                    gsap.from(".typewriter, #hero-title .caret", { opacity: 0, y: 30, duration: 1, delay: 0.35, ease: "expo.out" });
+                    gsap.to(chars, {
+                        yPercent: 0, rotationX: 0, opacity: 1, duration: 1.2, ease: "expo.out", stagger: 0.028,
+                        // Une fois en place, on retire toute transformation : texte net.
+                        onComplete: () => gsap.set(chars, { clearProps: "transform,opacity,transformOrigin" }),
+                    });
+                    gsap.from(".typewriter, #hero-title .caret", { opacity: 0, y: 30, duration: 1, delay: 0.35, ease: "expo.out", clearProps: "transform,opacity" });
                 });
                 if (fine) chars.forEach((c) => c.addEventListener("mouseenter", () => {
-                    gsap.fromTo(c, { y: 0 }, { y: -16, rotation: gsap.utils.random(-10, 10), duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out" });
+                    gsap.fromTo(c, { y: 0 }, { y: -16, rotation: gsap.utils.random(-10, 10), duration: 0.22, yoyo: true, repeat: 1, ease: "power2.out", onComplete: () => gsap.set(c, { clearProps: "transform" }) });
                 }));
             }
 
             // Le hero s'éloigne en profondeur pendant qu'on descend
-            gsap.to(".hero-content", {
-                yPercent: -10, scale: 0.94, opacity: 0.15, ease: "none",
-                scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+            // Pas de scale ni de décalage au repos : le texte reste net (pixels entiers).
+            // Seulement l'opacité au défilement : aucune transformation sur le texte.
+            gsap.fromTo(".hero-content > div:first-child", { opacity: 1 }, {
+                opacity: 0.15, ease: "none", immediateRender: false,
+                scrollTrigger: {
+                    // Ancré sur le défilement réel : opacité 1 garantie tout en haut.
+                    trigger: ".hero", start: 0, end: () => document.querySelector(".hero").offsetHeight,
+                    scrub: true, invalidateOnRefresh: true,
+                    onLeaveBack: () => gsap.set(".hero-content > div:first-child", { clearProps: "opacity" }),
+                },
             });
         }
 

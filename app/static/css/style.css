@@ -217,7 +217,11 @@ main, footer { position: relative; z-index: 1; }
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor; mask-composite: exclude;
 }
-.code-body { min-height: 19rem; white-space: pre-wrap; }
+.code-body {
+    min-height: 19rem; white-space: pre-wrap;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision; font-feature-settings: "liga" 0, "calt" 0;
+}
 .code-body .k { color: #c792ea; }
 .code-body .s { color: #c3e88d; }
 .code-body .f { color: #82aaff; }
@@ -494,7 +498,7 @@ main { animation: page-enter 0.7s var(--ease-out) both; }
 
 /* ------------------------------------------------------- Texte découpé */
 .split-line { overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
-.split-chars .char { display: inline-block; will-change: transform; }
+.split-chars .char { display: inline-block; }
 #hero-title { perspective: 800px; }
 
 /* ------------------------------------------------------------ Manifeste */

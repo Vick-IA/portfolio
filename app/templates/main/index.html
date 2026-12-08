@@ -24,7 +24,7 @@
             <h1 id="hero-title" class="mt-3 font-display text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl font-extrabold tracking-tight">
                 <span class="split-chars block">{{ t('hero.headline_pre') }}</span>
                 <span class="typewriter gradient-text" data-words="{{ t('hero.words') }}">{{ t('hero.words').split('|')[0] }}</span><span class="caret" aria-hidden="true"></span>
-                <span class="split-chars block text-ink/80">{{ t('hero.headline_post') }}</span>
+                <span class="split-chars block">{{ t('hero.headline_post') }}</span>
             </h1>
             <p class="reveal mt-7 max-w-xl text-base sm:text-lg text-ink/60 leading-relaxed">{{ t('hero.intro') }}</p>
 
@@ -40,15 +40,15 @@
         </div>
 
         {# Fenêtre de code animée + pastilles flottantes #}
-        <div class="reveal relative hidden sm:block" data-depth="0.035">
-            <div class="code-window tilt" data-tilt-max="8">
+        <div class="reveal relative hidden sm:block">
+            <div class="code-window">
                 <div class="flex items-center gap-1.5 px-4 py-3 border-b border-white/10">
                     <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span>
                     <span class="h-3 w-3 rounded-full bg-[#febc2e]"></span>
                     <span class="h-3 w-3 rounded-full bg-[#28c840]"></span>
                     <span class="ml-3 font-mono text-xs text-white/40">victorin.py</span>
                 </div>
-<pre class="code-body font-mono text-[13px] leading-6 p-5 text-white/85"><code id="code-typing"></code><span class="code-caret"></span></pre>
+<pre class="code-body font-mono text-[14px] leading-[1.7] p-6 text-white/90"><code id="code-typing"></code><span class="code-caret"></span></pre>
             </div>
             <span class="float-chip" style="--d:0s;  top:-18px; left:-26px;">🐍 Python</span>
             <span class="float-chip" style="--d:-2s; top:38%;   right:-34px;">⚡ Next.js</span>
