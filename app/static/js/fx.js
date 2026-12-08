@@ -124,55 +124,179 @@
     const toTop = document.getElementById("to-top");
     if (toTop) toTop.addEventListener("click", (e) => { e.preventDefault(); e.stopImmediatePropagation(); scrollToY(0, { duration: 1.8 }); }, true);
 
-    // Curseur « liquide » : point lumineux + anneau à bordure en dégradé qui
-    // tourne, s'étire dans le sens du mouvement, s'ouvre autour des liens
-    // sans les masquer, et lâche une onde au clic (styles : style.css).
+    /*
+     * Curseur « morphing » :
+     *  - au repos, un petit disque lumineux suivi d'une traîne de comète ;
+     *  - sur un lien ou un bouton, il se transforme en cadre arrondi qui épouse
+     *    exactement l'élément (légèrement attiré vers la souris) : la cible est
+     *    encadrée, jamais masquée, même quand elle est petite ;
+     *  - sur une zone à libellé (photo, carte), il devient un grand disque avec
+     *    un mot (« Voir », « Admirer »…) ;
+     *  - au clic, une gerbe d'étincelles.
+     *
+     * Couleurs : variables CSS --k1, --k2, --k3 posées sur l'élément racine.
+     * Renvoie une fonction de nettoyage.
+     */
+
+    const LIENS = "a, button, summary, label, select, [role='button'], [role='tab'], [data-aimant]";
+    const TRAINE = 7;
+    const BASE = 12; // diamètre du disque au repos (px)
+    function mountMorph(root, { labelSelector, labelOf, htmlClass }) {
+        const html = document.documentElement;
+        html.classList.add(htmlClass);
+        root.classList.add("m-curseur");
+        root.innerHTML =
+            Array.from({ length: TRAINE }, () => '<span class="m-trace"></span>').join("") +
+                '<div class="m-forme"><span class="m-label"></span></div>';
+        const forme = root.querySelector(".m-forme");
+        const label = root.querySelector(".m-label");
+        const traces = Array.from(root.querySelectorAll(".m-trace"));
+        gsap.set(forme, { xPercent: -50, yPercent: -50, x: -100, y: -100, width: BASE, height: BASE, borderRadius: BASE });
+        traces.forEach((t, i) => gsap.set(t, { xPercent: -50, yPercent: -50, x: -100, y: -100, scale: 1 - i / TRAINE, opacity: 0.55 * (1 - i / TRAINE) }));
+        const fx = gsap.quickTo(forme, "x", { duration: 0.18, ease: "power3" });
+        const fy = gsap.quickTo(forme, "y", { duration: 0.18, ease: "power3" });
+        const setTx = traces.map((t) => gsap.quickSetter(t, "x", "px"));
+        const setTy = traces.map((t) => gsap.quickSetter(t, "y", "px"));
+        const souris = { x: -100, y: -100 };
+        const pts = traces.map(() => ({ x: -100, y: -100 }));
+        let mode = "libre";
+        let cible = null;
+        let enfonce = false;
+        const taille = (w, h, r, d = 0.45) => gsap.to(forme, { width: w, height: h, borderRadius: r, duration: d, ease: "expo.out", overwrite: "auto" });
+        // Le cadre suit l'élément survolé (même s'il bouge pendant le défilement)
+        const coller = () => {
+            if (!cible)
+                return;
+            const r = cible.getBoundingClientRect();
+            const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+            fx(cx + (souris.x - cx) * 0.12);
+            fy(cy + (souris.y - cy) * 0.12);
+        };
+        const tick = () => {
+            // Traîne de comète : chaque point rattrape le précédent
+            let px = souris.x, py = souris.y;
+            pts.forEach((p, i) => {
+                p.x += (px - p.x) * 0.42;
+                p.y += (py - p.y) * 0.42;
+                setTx[i](p.x);
+                setTy[i](p.y);
+                px = p.x;
+                py = p.y;
+            });
+            if (mode === "colle")
+                coller();
+        };
+        gsap.ticker.add(tick);
+        const passer = (m, el) => {
+            if (m === mode && el === cible)
+                return;
+            mode = m;
+            cible = el;
+            root.dataset.mode = m;
+            if (m === "colle" && el) {
+                const r = el.getBoundingClientRect();
+                const rayon = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8;
+                const h = r.height + 12;
+                taille(r.width + 16, h, Math.min(rayon + 6, h / 2), 0.5);
+                coller();
+            }
+            else if (m === "vue") {
+                taille(88, 88, 88);
+                fx(souris.x);
+                fy(souris.y);
+            }
+            else if (m === "grand") {
+                taille(44, 44, 44);
+                fx(souris.x);
+                fy(souris.y);
+            }
+            else if (m === "texte") {
+                taille(3, 26, 2, 0.3);
+                fx(souris.x);
+                fy(souris.y);
+            }
+            else {
+                taille(BASE, BASE, BASE);
+                fx(souris.x);
+                fy(souris.y);
+            }
+        };
+        const move = (e) => {
+            souris.x = e.clientX;
+            souris.y = e.clientY;
+            if (mode !== "colle") {
+                fx(e.clientX);
+                fy(e.clientY);
+            }
+            root.style.opacity = "1";
+        };
+        const over = (e) => {
+            const t = e.target;
+            const zone = t.closest(labelSelector);
+            if (zone) {
+                label.textContent = labelOf(zone);
+                passer("vue", zone);
+                return;
+            }
+            if (t.closest("input, textarea, [contenteditable]")) {
+                passer("texte", null);
+                return;
+            }
+            const lien = t.closest(LIENS);
+            if (lien) {
+                const r = lien.getBoundingClientRect();
+                // Grandes zones cliquables (cartes entières) : simple disque agrandi
+                if (r.width > 360 || r.height > 140) {
+                    passer("grand", lien);
+                    return;
+                }
+                passer("colle", lien);
+                return;
+            }
+            passer("libre", null);
+        };
+        const leave = () => { root.style.opacity = "0"; };
+        const down = (e) => {
+            enfonce = true;
+            gsap.to(forme, { scale: 0.86, duration: 0.2, ease: "power2.out" });
+            // Gerbe d'étincelles
+            for (let i = 0; i < 8; i++) {
+                const s = document.createElement("span");
+                s.className = "m-etincelle";
+                root.appendChild(s);
+                const a = (i / 8) * Math.PI * 2 + Math.random() * 0.4;
+                const d = 26 + Math.random() * 22;
+                gsap.set(s, { x: e.clientX, y: e.clientY, xPercent: -50, yPercent: -50, rotation: (a * 180) / Math.PI });
+                gsap.to(s, {
+                    x: e.clientX + Math.cos(a) * d, y: e.clientY + Math.sin(a) * d,
+                    scaleX: 0.2, opacity: 0, duration: 0.65, ease: "expo.out", onComplete: () => s.remove(),
+                });
+            }
+        };
+        const up = () => { if (enfonce)
+            gsap.to(forme, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" }); enfonce = false; };
+        window.addEventListener("mousemove", move, { passive: true });
+        document.addEventListener("mouseover", over);
+        document.addEventListener("mouseleave", leave);
+        window.addEventListener("mousedown", down);
+        window.addEventListener("mouseup", up);
+        return () => {
+            gsap.ticker.remove(tick);
+            window.removeEventListener("mousemove", move);
+            document.removeEventListener("mouseover", over);
+            document.removeEventListener("mouseleave", leave);
+            window.removeEventListener("mousedown", down);
+            window.removeEventListener("mouseup", up);
+            html.classList.remove(htmlClass);
+            root.classList.remove("m-curseur");
+            delete root.dataset.mode;
+            root.innerHTML = "";
+        };
+    }
+
     function mountCursor(root) {
         const viewText = (root.querySelector(".cursor-label") || {}).textContent || "Voir";
-        html.classList.add("fx-cursor");
-        root.innerHTML = '<div class="k-ring"><div class="k-stretch"><span class="k-border"></span></div><span class="k-label"></span></div><div class="k-dot"></div>';
-        const ring = root.querySelector(".k-ring"), stretch = root.querySelector(".k-stretch");
-        const label = root.querySelector(".k-label"), dot = root.querySelector(".k-dot");
-        label.textContent = viewText;
-        gsap.set([ring, dot], { xPercent: -50, yPercent: -50, x: -100, y: -100 });
-        const dx = gsap.quickTo(dot, "x", { duration: 0.06 }), dy = gsap.quickTo(dot, "y", { duration: 0.06 });
-        const rx = gsap.quickTo(ring, "x", { duration: 0.16, ease: "power3" }), ry = gsap.quickTo(ring, "y", { duration: 0.16, ease: "power3" });
-        const setRot = gsap.quickSetter(stretch, "rotation", "deg");
-        const setSx = gsap.quickSetter(stretch, "scaleX"), setSy = gsap.quickSetter(stretch, "scaleY");
-        const pos = { x: -100, y: -100 }, last = { x: -100, y: -100 };
-        let speed = 0, angle = 0;
-        gsap.ticker.add(() => {
-            const vx = pos.x - last.x, vy = pos.y - last.y;
-            last.x = pos.x; last.y = pos.y;
-            const v = Math.hypot(vx, vy);
-            speed += (Math.min(v / 45, 0.55) - speed) * 0.18;
-            if (v > 0.5) angle = Math.atan2(vy, vx) * (180 / Math.PI);
-            const still = root.classList.contains("is-view");
-            setRot(angle); setSx(still ? 1 : 1 + speed); setSy(still ? 1 : 1 - speed * 0.45);
-        });
-        window.addEventListener("mousemove", (e) => {
-            pos.x = e.clientX; pos.y = e.clientY;
-            dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY);
-            root.style.opacity = 1;
-        }, { passive: true });
-        document.addEventListener("mouseleave", () => { root.style.opacity = 0; });
-        document.addEventListener("mouseover", (e) => {
-            const t = e.target;
-            const view = t.closest('[data-cursor="view"]');
-            const text = !view && !!t.closest("input, textarea, select, [contenteditable]");
-            root.classList.toggle("is-view", !!view);
-            root.classList.toggle("is-text", text);
-            root.classList.toggle("is-link", !view && !text && !!t.closest("a, button, summary, label, .filter-chip"));
-        });
-        window.addEventListener("mousedown", (e) => {
-            root.classList.add("is-down");
-            const ripple = document.createElement("span");
-            ripple.className = "k-ripple";
-            root.appendChild(ripple);
-            gsap.set(ripple, { x: e.clientX, y: e.clientY, xPercent: -50, yPercent: -50, scale: 0.2, opacity: 0.9 });
-            gsap.to(ripple, { scale: 1, opacity: 0, duration: 0.7, ease: "expo.out", onComplete: () => ripple.remove() });
-        });
-        window.addEventListener("mouseup", () => root.classList.remove("is-down"));
+        mountMorph(root, { labelSelector: '[data-cursor="view"]', labelOf: (el) => el.dataset.cursorLabel || viewText, htmlClass: "fx-cursor" });
     }
 
     // ------------------------------------------------------ Curseur sur mesure
