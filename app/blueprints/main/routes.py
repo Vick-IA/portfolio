@@ -25,7 +25,7 @@ def index():
         "technos": len({t.lower() for p in tous for t in _technos(p)}),
         "annees": date.today().year - 2021,
     }
-    return render_template("main/index.html", projets=projets_vedette, stats=stats)
+    return render_template("main/index.html", projets=projets_vedette, galerie=tous, stats=stats)
 
 
 @bp.route("/services")

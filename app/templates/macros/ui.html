@@ -39,7 +39,7 @@
 {% macro project_card(projet, i, t, lang, big=False) -%}
 <a href="{{ url_for('main.projet_detail', slug=projet.slug) }}"
    class="reveal spotlight project-card group relative flex flex-col overflow-hidden rounded-3xl border border-ink/[0.07] bg-surface/80 backdrop-blur {{ 'sm:col-span-2 sm:row-span-2' if big }}"
-   data-stack="{{ (projet.stack or '')|lower }}">
+   data-stack="{{ (projet.stack or '')|lower }}" data-cursor="view">
     <div class="relative overflow-hidden {{ 'h-56 sm:h-auto sm:flex-1 sm:min-h-[18rem]' if big else 'h-44' }}">
         {{ cover(projet, i, 'lg' if big else 'md') }}
         {% if projet.lien_demo %}

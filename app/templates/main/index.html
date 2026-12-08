@@ -5,10 +5,10 @@
 {# ------------------------------------------------------------------ HERO #}
 <section class="hero relative -mt-24 sm:-mt-28 pt-32 sm:pt-40 pb-20 sm:pb-28 overflow-hidden">
     <canvas id="constellation" class="absolute inset-0 w-full h-full" aria-hidden="true"></canvas>
-    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="aurora" data-depth="-0.04" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="hero-dots" aria-hidden="true"></div>
 
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1.15fr_0.85fr] gap-14 lg:gap-10 items-center">
+    <div class="hero-content relative max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[1.15fr_0.85fr] gap-14 lg:gap-10 items-center">
         <div>
             <span class="reveal inline-flex items-center gap-2 rounded-full border border-ink/10 bg-surface/70 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-ink/70">
                 <span class="relative flex h-2 w-2">
@@ -21,10 +21,10 @@
             <p class="reveal mt-8 font-display text-lg sm:text-xl font-semibold text-ink/60">
                 {{ t('hero.hello') }} <span class="text-ink">{{ config.SITE_NOM }}</span> 👋
             </p>
-            <h1 class="reveal mt-3 font-display text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl font-extrabold tracking-tight">
-                {{ t('hero.headline_pre') }}<br>
-                <span class="typewriter gradient-text" data-words="{{ t('hero.words') }}">{{ t('hero.words').split('|')[0] }}</span><span class="caret" aria-hidden="true"></span><br>
-                <span class="text-ink/80">{{ t('hero.headline_post') }}</span>
+            <h1 id="hero-title" class="mt-3 font-display text-[2.6rem] leading-[1.02] sm:text-6xl lg:text-7xl font-extrabold tracking-tight">
+                <span class="split-chars block">{{ t('hero.headline_pre') }}</span>
+                <span class="typewriter gradient-text" data-words="{{ t('hero.words') }}">{{ t('hero.words').split('|')[0] }}</span><span class="caret" aria-hidden="true"></span>
+                <span class="split-chars block text-ink/80">{{ t('hero.headline_post') }}</span>
             </h1>
             <p class="reveal mt-7 max-w-xl text-base sm:text-lg text-ink/60 leading-relaxed">{{ t('hero.intro') }}</p>
 
@@ -40,7 +40,7 @@
         </div>
 
         {# Fenêtre de code animée + pastilles flottantes #}
-        <div class="reveal relative hidden sm:block">
+        <div class="reveal relative hidden sm:block" data-depth="0.035">
             <div class="code-window tilt" data-tilt-max="8">
                 <div class="flex items-center gap-1.5 px-4 py-3 border-b border-white/10">
                     <span class="h-3 w-3 rounded-full bg-[#ff5f57]"></span>
@@ -80,10 +80,21 @@
     </div>
 </section>
 
+{# ------------------------------------------------------------- MANIFESTE #}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 pt-32 pb-20">
+    {{ ui.eyebrow(t('manifesto.eyebrow')) }}
+    <p class="manifesto mt-8 font-display text-3xl sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight leading-[1.15]">{{ t('manifesto.text') }}</p>
+</section>
+
+<div class="giant-band" aria-hidden="true">
+    <p class="giant-band-row font-display">{% for _ in range(3) %}<span>{{ t('giant.band') }}</span>{% endfor %}</p>
+    <p class="giant-band-row giant-band-outline font-display">{% for _ in range(3) %}<span>{{ t('giant.band') }}</span>{% endfor %}</p>
+</div>
+
 {# --------------------------------------------------------------- MARQUEE #}
 {% set rangee1 = ["Python", "Flask", "Next.js", "TypeScript", "Supabase", "PostgreSQL", "Tailwind CSS", "Docker"] %}
 {% set rangee2 = ["Machine Learning", "Pandas", "Scikit-learn", t('skill.genai'), "API Claude", "Spring Boot", "WordPress", "SEO"] %}
-<section class="py-20 space-y-4 marquee-wrap">
+<section class="py-20 space-y-4 marquee-wrap velocity-marquee">
     {% for rangee, sens in [(rangee1, ''), (rangee2, 'reverse')] %}
     <div class="marquee-track">
         <div class="marquee {{ sens }}">
@@ -95,20 +106,42 @@
     {% endfor %}
 </section>
 
-{# --------------------------------------------------------------- PROJETS #}
-{% if projets %}
-<section class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-10">
-        <div>
-            {{ ui.eyebrow(t('home.featured_eyebrow')) }}
-            <h2 class="reveal mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-[1.08]">{{ t('home.featured_title') }}</h2>
+{# ------------------------------------------------- PROJETS (galerie épinglée) #}
+{% if galerie %}
+<section class="h-gallery relative">
+    <div class="h-gallery-pin">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6">
+            <div>
+                {{ ui.eyebrow(t('home.featured_eyebrow')) }}
+                <h2 data-split class="mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight max-w-2xl leading-[1.08]">{{ t('home.featured_title') }}</h2>
+            </div>
+            <a href="{{ url_for('main.projets') }}" class="link-arrow shrink-0 text-sm font-semibold">{{ t('home.all_projects') }} <span>→</span></a>
         </div>
-        <a href="{{ url_for('main.projets') }}" class="reveal link-arrow shrink-0 text-sm font-semibold">{{ t('home.all_projects') }} <span>→</span></a>
-    </div>
-    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 auto-rows-auto">
-        {% for projet in projets %}
-            {{ ui.project_card(projet, projet.ordre - 1 if projet.ordre else loop.index0, t, lang, big=loop.first) }}
-        {% endfor %}
+        <div class="h-gallery-track">
+            {% for projet in galerie %}
+            <a href="{{ url_for('main.projet_detail', slug=projet.slug) }}" class="h-card group" data-cursor="view">
+                <div class="h-card-media">
+                    {{ ui.cover(projet, loop.index0, 'lg') }}
+                    {% if projet.lien_demo %}
+                    <span class="absolute top-5 left-5 inline-flex items-center gap-1.5 rounded-full bg-black/35 backdrop-blur px-3 py-1 text-xs font-semibold text-white">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>{{ t('common.live') }}
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="flex items-start justify-between gap-6 pt-5">
+                    <div>
+                        <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-tight">{{ projet.titre }}</h3>
+                        <p class="mt-2 text-sm sm:text-base text-ink/55 leading-relaxed max-w-md">{{ projet.description_courte_loc(lang) }}</p>
+                    </div>
+                    <span class="font-mono text-sm text-ink/35 pt-2">{{ "%02d"|format(loop.index) }}/{{ "%02d"|format(galerie|length) }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 w-full flex items-center gap-4">
+            <div class="h-gallery-progress flex-1"><span></span></div>
+            <span class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/40 whitespace-nowrap">{{ t('fx.drag') }} →</span>
+        </div>
     </div>
 </section>
 {% endif %}
@@ -116,14 +149,14 @@
 {# -------------------------------------------------------------- SERVICES #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 py-24">
     {{ ui.eyebrow(t('home.services_eyebrow')) }}
-    <h2 class="reveal mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">{{ t('home.services_title') }}</h2>
+    <h2 data-split class="mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">{{ t('home.services_title') }}</h2>
     {% include "main/_services_grid.html" %}
 </section>
 
 {# ---------------------------------------------------------------- MÉTHODE #}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-8">
     {{ ui.eyebrow(t('home.process_eyebrow')) }}
-    <h2 class="reveal mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">{{ t('home.process_title') }}</h2>
+    <h2 data-split class="mt-4 font-display text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.08]">{{ t('home.process_title') }}</h2>
     {% include "main/_process.html" %}
 </section>
 

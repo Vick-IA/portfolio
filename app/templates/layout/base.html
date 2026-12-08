@@ -15,6 +15,11 @@
             var pref = localStorage.getItem('theme') || 'system';
             var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', isDark);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('fx-loading');
+                // Filet de sécurité : jamais plus de 5 s de rideau si un script échoue.
+                setTimeout(function () { document.documentElement.classList.remove('fx-loading'); }, 5000);
+            }
         })();
     </script>
 
@@ -50,9 +55,28 @@
             },
         };
     </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body class="bg-paper text-ink font-sans flex flex-col min-h-screen antialiased transition-colors duration-300">
+
+    <div id="preloader" aria-hidden="true">
+        <div class="pl-panel pl-top"></div>
+        <div class="pl-panel pl-bottom"></div>
+        <div class="pl-content">
+            <p class="pl-name font-display">{% for c in config.SITE_NOM %}<span>{{ c if c != ' ' else '&nbsp;'|safe }}</span>{% endfor %}</p>
+            <div class="pl-bar"><span></span></div>
+            <div class="pl-meta font-mono"><span>{{ t('fx.loading') }}</span><span><span id="pl-count">0</span>%</span></div>
+        </div>
+    </div>
+    <div id="curtain" aria-hidden="true"><span></span><span></span><span></span></div>
+
+    <div id="cursor" aria-hidden="true"><div class="cursor-ring"><span class="cursor-label">{{ t('fx.view') }}</span></div><div class="cursor-dot"></div></div>
+
+    <button id="progress-ring" aria-label="{{ t('footer.top') }}">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" class="ring-bg"/><circle cx="24" cy="24" r="21" class="ring-fg"/></svg>
+        <span>↑</span>
+    </button>
 
     <div id="scroll-progress" class="fixed top-0 left-0 h-[3px] z-50" style="width:0%"></div>
     <div id="cursor-glow" aria-hidden="true"></div>
@@ -161,7 +185,8 @@
                     </ul>
                 </div>
             </div>
-            <div class="mt-16 pt-6 border-t border-ink/[0.06] flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-sm text-ink/45">
+            <p class="giant-name font-display" aria-hidden="true">{% for c in config.SITE_NOM.split(' ')[0] %}<span>{{ c }}</span>{% endfor %}</p>
+            <div class="mt-6 pt-6 border-t border-ink/[0.06] flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-sm text-ink/45">
                 <span>&copy; 2026 {{ config.SITE_NOM }} · {{ t('footer.tagline') }}</span>
                 <div class="flex items-center gap-5">
                     <a href="{{ url_for('admin.login') }}" class="hover:text-ink transition-colors">{{ t('footer.admin') }}</a>
@@ -171,6 +196,11 @@
         </div>
     </footer>
 
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/fx.js') }}"></script>
 </body>
 </html>

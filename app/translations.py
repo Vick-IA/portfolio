@@ -161,6 +161,17 @@ STRINGS = {
     "footer.elsewhere": {"fr": "Ailleurs", "en": "Elsewhere"},
     "footer.top": {"fr": "Haut de page", "en": "Back to top"},
 
+    # --- Couche d'animation avancée -------------------------------------------
+    "fx.loading": {"fr": "Chargement de l'expérience", "en": "Loading the experience"},
+    "fx.view": {"fr": "Voir", "en": "View"},
+    "fx.drag": {"fr": "Faites défiler", "en": "Keep scrolling"},
+    "manifesto.eyebrow": {"fr": "Manifeste", "en": "Manifesto"},
+    "manifesto.text": {
+        "fr": "Je transforme des idées en produits qui fonctionnent vraiment : des interfaces soignées, un code solide, et de la donnée qui aide à décider. Du premier croquis à la mise en ligne, chaque détail compte.",
+        "en": "I turn ideas into products that actually work: polished interfaces, solid code, and data that helps you decide. From the first sketch to launch, every detail matters.",
+    },
+    "giant.band": {"fr": "Web · Data · IA · Produits · ", "en": "Web · Data · AI · Products · "},
+
     "footer.tagline": {"fr": "Cotonou, Bénin", "en": "Cotonou, Benin"},
     "footer.admin": {"fr": "Admin", "en": "Admin"},
 }
