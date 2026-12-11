@@ -24,6 +24,18 @@
         </ul>
     </div>
 
+    {% if config.STATIC_EXPORT %}
+    <div class="reveal rounded-[2rem] border border-ink/[0.07] bg-surface/80 backdrop-blur p-6 sm:p-10 flex flex-col justify-center">
+        <h2 class="font-display text-3xl font-extrabold tracking-tight">{{ t('contact.static_title') }}</h2>
+        <p class="mt-4 text-ink/60 leading-relaxed">{{ t('contact.static_text') }}</p>
+        <div class="mt-8">
+            <a href="https://www.linkedin.com/in/victorin-allagbe" target="_blank" rel="noopener" class="magnetic btn-primary group inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold">
+                {{ t('contact.static_cta') }}
+                <svg class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+            </a>
+        </div>
+    </div>
+    {% else %}
     <form method="POST" class="reveal rounded-[2rem] border border-ink/[0.07] bg-surface/80 backdrop-blur p-6 sm:p-10 space-y-5">
         {{ form.hidden_tag() }}
         <div class="grid sm:grid-cols-2 gap-5">
@@ -48,5 +60,6 @@
             <svg class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </button>
     </form>
+    {% endif %}
 </section>
 {% endblock %}

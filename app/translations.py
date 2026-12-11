@@ -153,6 +153,12 @@ STRINGS = {
         "fr": "Décrivez votre besoin en quelques lignes : je reviens vers vous avec des questions ou une première proposition.",
         "en": "Describe your need in a few lines: I'll get back to you with questions or a first proposal.",
     },
+    "contact.static_title": {"fr": "Écrivez-moi sur LinkedIn", "en": "Message me on LinkedIn"},
+    "contact.static_text": {
+        "fr": "Le moyen le plus rapide de me joindre : envoyez-moi un message sur LinkedIn avec quelques mots sur votre projet ou votre opportunité. Je réponds en français ou en anglais.",
+        "en": "The fastest way to reach me: send me a LinkedIn message with a few words about your project or opportunity. I reply in French or English.",
+    },
+    "contact.static_cta": {"fr": "Me contacter sur LinkedIn", "en": "Contact me on LinkedIn"},
     "contact.languages": {"fr": "Échanges en français ou en anglais", "en": "Conversations in French or English"},
     "services.process_title": {"fr": "Une méthode simple et transparente", "en": "A simple, transparent process"},
     "footer.cta": {"fr": "Travaillons ensemble", "en": "Let's work together"},

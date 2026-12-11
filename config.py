@@ -64,6 +64,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SAMESITE = "Lax"
     # Nom et sous-titre affichés dans le layout — à personnaliser.
+    STATIC_EXPORT = False
     SITE_NOM = os.environ.get("SITE_NOM", "Victorin Allagbe")
     SITE_TITRE = os.environ.get(
         "SITE_TITRE", "Développeur Web & Applications | Data & IA"

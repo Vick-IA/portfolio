@@ -1,0 +1,8 @@
+# Cloudflare Workers (fichiers statiques) : export généré par freeze.py dans out/
+# Déployer : ./deploy.sh
+name = "victorin-allagbe"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./out"
+html_handling = "drop-trailing-slash"

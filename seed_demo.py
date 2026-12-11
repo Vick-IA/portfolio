@@ -176,7 +176,7 @@ PROJETS = [
             "animations and no backend: contact by email, WhatsApp and a form."
         ),
         stack="Next.js, TypeScript, Tailwind CSS, Motion",
-        lien_demo="https://nexsoft.onrender.com",
+        lien_demo="https://nexsoft.monsitedeservices.workers.dev",
     ),
     dict(
         titre="House Prices (Kaggle)",

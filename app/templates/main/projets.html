@@ -34,7 +34,7 @@
 </section>
 {% else %}
 <section class="max-w-6xl mx-auto px-4 sm:px-6">
-    <p class="text-ink/50">{{ t('projects.empty_pre') }} <a href="{{ url_for('admin.login') }}" class="text-accent-600 underline">{{ t('projects.empty_link') }}</a>.</p>
+    <p class="text-ink/50">{{ t('projects.empty_pre') }} {% if config.STATIC_EXPORT %}{{ t('projects.empty_link') }}{% else %}<a href="{{ url_for('admin.login') }}" class="text-accent-600 underline">{{ t('projects.empty_link') }}</a>{% endif %}.</p>
 </section>
 {% endif %}
 

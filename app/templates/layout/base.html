@@ -189,7 +189,7 @@
             <div class="mt-6 pt-6 border-t border-ink/[0.06] flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between text-sm text-ink/45">
                 <span>&copy; 2026 {{ config.SITE_NOM }} · {{ t('footer.tagline') }}</span>
                 <div class="flex items-center gap-5">
-                    <a href="{{ url_for('admin.login') }}" class="hover:text-ink transition-colors">{{ t('footer.admin') }}</a>
+                    {% if not config.STATIC_EXPORT %}<a href="{{ url_for('admin.login') }}" class="hover:text-ink transition-colors">{{ t('footer.admin') }}</a>{% endif %}
                     <a href="#" id="to-top" class="inline-flex items-center gap-1.5 hover:text-ink transition-colors">{{ t('footer.top') }} ↑</a>
                 </div>
             </div>
